@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="docs/assets/acula-logo.png" alt="Logo Aculá" width="420" />
+  <img src="assets/acula-logo.png" alt="Logo Aculá" width="420" />
 
   <h1>Aculá</h1>
   <p><strong>Encontre oportunidades. Acompanhe preços. Compre melhor.</strong></p>
