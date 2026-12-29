@@ -1,5 +1,59 @@
-.history
+# Dependências
+node_modules/
+.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
 
+# Variáveis de ambiente e segredos
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+
+# Next.js e React
+.next/
+out/
+build/
+next-env.d.ts
+
+# NestJS e TypeScript
+dist/
+*.tsbuildinfo
+
+# Vercel
+.vercel/
+
+# Supabase - cache e backups locais
+supabase/.branches
+supabase/.temp
+*.sql.gz
+*.dump
+
+# Logs e debug
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Testes e cobertura
+coverage/
+.nyc_output/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores
+.vscode/
+.idea/
+*.swp
+.history/
