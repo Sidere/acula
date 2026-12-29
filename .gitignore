@@ -8,12 +8,10 @@ node_modules/
 !.yarn/releases
 !.yarn/versions
 
-# Variáveis de ambiente e segredos (Crucial para Supabase e Postgres)
+# Variáveis de ambiente e segredos
 .env
-.env*.local
-.env.development
-.env.production
-.env.test
+.env.*
+!.env.example
 *.pem
 *.key
 
@@ -27,10 +25,10 @@ next-env.d.ts
 dist/
 *.tsbuildinfo
 
-# Vercel (arquivos locais de link e deploy)
+# Vercel
 .vercel/
 
-# Supabase (cache local e backups temporários)
+# Supabase - cache e backups locais
 supabase/.branches
 supabase/.temp
 *.sql.gz
@@ -49,16 +47,13 @@ lerna-debug.log*
 coverage/
 .nyc_output/
 
-# Sistema Operacional (macOS e Windows)
+# Sistema operacional
 .DS_Store
 Thumbs.db
 desktop.ini
 
-# Editores (VS Code e JetBrains)
-.vscode/*
-!.vscode/settings.json
-!.vscode/extensions.json
+# Editores
+.vscode/
 .idea/
 *.swp
-
-.history
+.history/
