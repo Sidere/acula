@@ -50,6 +50,7 @@ O sistema deve organizar produtos dentro de objetivos de compra, em vez de exibi
 Cada objetivo pode conter vários candidatos. Cada produto mantém seus próprios dados, ofertas, histórico e análise, enquanto o objetivo apresenta uma visão consolidada para facilitar a decisão.
 
 Estados propostos para objetivos:
+
 - **Pesquisando:** explorando opções e candidatos.
 - **Monitorando:** coleta ativa de preços.
 - **Pausado:** interrompe novas coletas, preservando dados e histórico.
@@ -69,6 +70,7 @@ O MVP pode começar com pesquisa assistida baseada em filtros e mecanismos simpl
 A tela principal será um dashboard organizado por objetivos de compra.
 
 Cada objetivo deve apresentar, de forma resumida:
+
 - Nome e estado do objetivo.
 - Produtos candidatos.
 - Preço atual ou melhor oferta confiável disponível.
@@ -78,6 +80,7 @@ Cada objetivo deve apresentar, de forma resumida:
 ### 5.4 Detalhe de produto
 
 Cada produto monitorado deve possuir uma página de detalhes com:
+
 - Ofertas atuais por loja.
 - Preço à vista e parcelado, apresentados separadamente.
 - Frete, quando disponível.
@@ -95,6 +98,7 @@ A comparação de especificações técnicas entre modelos não faz parte do MVP
 ### 5.5 Coleta e atualização
 
 Frequências inicialmente acordadas:
+
 - **Padrão:** coleta a cada 6 horas.
 - **Intensiva:** a cada 3 horas quando estiver perto da compra ou de uma oportunidade.
 - **Manual:** permitir solicitar uma atualização sob demanda.
@@ -104,6 +108,7 @@ A coleta deve respeitar limites, regras de acesso e proteções das fontes. A fr
 ### 5.6 Oportunidades
 
 Aculá deve combinar critérios para identificar oportunidades:
+
 - Preço atual atingiu ou ficou abaixo do preço-alvo opcional.
 - Preço atual está próximo ou abaixo do menor valor observado nos últimos 28 dias.
 - Queda relevante em relação à média recente.
@@ -120,6 +125,7 @@ Canal principal proposto: **push notifications via Firebase Cloud Messaging (FCM
 O backend NestJS identifica oportunidades e solicita o envio das notificações pelo Firebase.
 
 Preferências e regras:
+
 - O sistema perguntará se a pessoa prefere receber 1 ou 2 notificações por dia.
 - Notificações devem ser relevantes e agrupadas quando necessário.
 - Evitar repetição excessiva da mesma oportunidade.
@@ -136,6 +142,7 @@ Preferências e regras:
 ## 6. Fontes de preços
 
 Fontes prioritárias propostas para investigação e integração:
+
 - Amazon Brasil.
 - Mercado Livre.
 - Magazine Luiza (Magalu).
@@ -143,6 +150,7 @@ Fontes prioritárias propostas para investigação e integração:
 Meta inicial: pelo menos três fontes funcionais, caso a viabilidade técnica, legal e de acesso permita.
 
 Estratégia de coleta:
+
 1. APIs oficiais, quando disponíveis.
 2. Feeds de produtos/ofertas autorizados.
 3. Coleta automatizada de páginas públicas, quando permitida e tecnicamente sustentável.
@@ -164,104 +172,137 @@ Os critérios objetivos de reputação e suspeita ainda precisam ser definidos n
 ## 8. Requisitos funcionais (RF)
 
 ### RF-01 — Autenticação simples
+
 O sistema deve oferecer acesso privado para uma pessoa usuária no MVP, com autenticação simples. Gestão completa de usuários, perfis, permissões e planos não faz parte da primeira versão.
 
 ### RF-02 — Gerenciar objetivos de compra
+
 A pessoa usuária deve poder criar, editar, pausar, retomar e concluir objetivos de compra.
 
 ### RF-03 — Definir estado do objetivo
+
 O sistema deve permitir os estados Pesquisando, Monitorando, Pausado e Concluído, com transições coerentes.
 
 ### RF-04 — Associar produtos candidatos
+
 A pessoa usuária deve poder adicionar vários produtos a um objetivo e comparar seus indicadores de preço.
 
 ### RF-05 — Cadastrar produto específico
+
 O sistema deve permitir cadastrar produto definido por marca, modelo e atributos relevantes.
 
 ### RF-06 — Pesquisar candidatos
+
 O sistema deve permitir pesquisa por categoria e filtros para descobrir candidatos a monitoramento.
 
 ### RF-07 — Monitorar fontes
+
 O sistema deve coletar preços de fontes integradas de forma programada, respeitando as regras de acesso.
 
 ### RF-08 — Atualizar manualmente
+
 A pessoa usuária deve poder solicitar atualização de preço sob demanda, respeitando limites de coleta.
 
 ### RF-09 — Validar ofertas
+
 O sistema deve filtrar ou classificar ofertas conforme condição do produto, origem, vendedor, reputação e demais regras de confiabilidade.
 
 ### RF-10 — Registrar histórico
+
 O sistema deve persistir cada observação de preço com data/hora, fonte, oferta e condições relevantes.
 
 ### RF-11 — Exibir dashboard
+
 O sistema deve exibir objetivos de compra e resumos de seus produtos, preços atuais e oportunidades.
 
 ### RF-12 — Exibir detalhe do produto
+
 O sistema deve apresentar ofertas, histórico, indicadores, gráfico, preço-alvo e condições relevantes de cada produto.
 
 ### RF-13 — Comparar ofertas
+
 O sistema deve permitir comparar ofertas válidas do mesmo produto, incluindo preço à vista, parcelamento e frete quando disponíveis.
 
 ### RF-14 — Analisar oportunidades
+
 O sistema deve identificar oportunidades por preço-alvo, menor preço recente e queda relevante em relação à média.
 
 ### RF-15 — Configurar preço-alvo
+
 A pessoa usuária deve poder definir, alterar ou remover um preço-alvo por produto.
 
 ### RF-16 — Configurar notificações
+
 O sistema deve permitir selecionar preferência de 1 ou 2 notificações por dia e respeitar esse limite.
 
 ### RF-17 — Enviar push notifications
+
 O sistema deve enviar notificações push quando oportunidades relevantes forem identificadas, após validação da integração FCM.
 
 ### RF-18 — Evitar alertas repetidos
+
 O sistema deve agrupar ou suprimir notificações repetidas da mesma oportunidade e respeitar o limite diário.
 
 ### RF-19 — Monitorar em segundo plano
+
 A coleta programada deve funcionar online sem depender do computador pessoal da pessoa usuária.
 
 ### RF-20 — Preservar dados pausados/concluídos
+
 Pausar ou concluir um objetivo não deve apagar seu histórico.
 
 ## 9. Requisitos não funcionais (RNF)
 
 ### RNF-01 — Confiabilidade
+
 O monitoramento e o armazenamento devem ser consistentes, com tratamento de falhas de coleta e possibilidade de retentativas controladas.
 
 ### RNF-02 — Disponibilidade independente
+
 A aplicação e as tarefas de coleta devem operar em infraestrutura online, sem depender do computador local.
 
 ### RNF-03 — Custo
+
 Priorizar planos gratuitos e custo mensal reduzido no MVP, reavaliando se limites afetarem confiabilidade.
 
 ### RNF-04 — Manutenibilidade
+
 A arquitetura e o código devem permitir adicionar novas fontes de preço sem reescrever o núcleo do sistema.
 
 ### RNF-05 — Extensibilidade
+
 A solução deve permitir futura expansão para mais produtos, objetivos, fontes e usuários, sem implementar complexidade desnecessária no MVP.
 
 ### RNF-06 — Segurança
+
 A aplicação deve proteger autenticação, credenciais, tokens de lojas e dados armazenados; segredos não devem ser expostos no frontend ou repositório.
 
 ### RNF-07 — Integridade dos dados
+
 Cada registro de preço deve manter data/hora, origem e contexto suficientes para evitar comparações enganosas.
 
 ### RNF-08 — Transparência
+
 A aplicação deve indicar origem e condição da oferta, disponibilidade de frete e limitações dos dados, quando conhecidos.
 
 ### RNF-09 — Respeito às fontes
+
 A coleta deve observar APIs, termos, limites, robots/regras aplicáveis e mecanismos de proteção das lojas.
 
 ### RNF-10 — Usabilidade
+
 O dashboard deve priorizar leitura rápida por objetivo de compra; detalhes técnicos e histórico devem estar disponíveis em páginas específicas.
 
 ### RNF-11 — Notificações controladas
+
 O sistema deve limitar alertas conforme preferência da pessoa usuária e evitar ruído desnecessário.
 
 ### RNF-12 — Observabilidade
+
 A arquitetura deve prever logs e acompanhamento de falhas de coleta, processamento e envio de notificações.
 
 ### RNF-13 — Backup e recuperação
+
 A estratégia de banco deve prever backup e recuperação, a definir durante a arquitetura.
 
 ## 10. Regras de negócio (RN)
@@ -287,6 +328,7 @@ A estratégia de banco deve prever backup e recuperação, a definir durante a a
 ## 11. Decisões técnicas preliminares
 
 Tecnologias consideradas e aceitas como direção inicial, ainda sujeitas à validação de arquitetura:
+
 - **Frontend:** Next.js.
 - **Backend/API e lógica de negócio:** NestJS.
 - **Banco de dados:** PostgreSQL gerenciado via Supabase.
@@ -321,6 +363,7 @@ Supabase é considerado principalmente como banco e serviços gerenciados; não 
 ## 14. Critérios de aceitação preliminares
 
 O MVP será considerado funcional quando:
+
 - A pessoa usuária conseguir criar objetivos e adicionar produtos candidatos.
 - Conseguir monitorar ao menos três fontes confiáveis, se a validação técnica e de acesso permitir.
 - A coleta programada funcionar sem computador pessoal ligado.
@@ -372,4 +415,3 @@ O MVP será considerado funcional quando:
 16. Manter histórico completo, sem exclusão automática; janela de 28 dias só para análise inicial.
 17. Infraestrutura com baixo custo, priorizando planos gratuitos sem comprometer confiabilidade.
 18. Estados propostos para objetivos: Pesquisando, Monitorando, Pausado e Concluído.
-
