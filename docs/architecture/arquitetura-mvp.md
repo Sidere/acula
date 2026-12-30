@@ -1,481 +1,258 @@
 # Arquitetura do MVP — Aculá
 
-> Documento consolidado das decisões técnicas aprovadas durante o levantamento do MVP.
->
-> **Status:** arquitetura inicial aprovada  
-> **Escopo inicial:** monitoramento do iPhone 17e 256 GB preto, com estrutura preparada para múltiplos produtos e objetivos de compra.  
-> **Princípio:** implementar o necessário para um MVP confiável, evitando complexidade prematura.
+> Consolidação das **40 decisões técnicas aprovadas**, mantendo cada decisão numerada para rastreabilidade. Este documento é a referência arquitetural inicial; detalhes de schema, endpoints e contratos serão definidos durante a implementação.
 
-## 1. Visão geral
+**Status:** levantamento concluído e decisões aprovadas  
+**MVP inicial:** monitorar iPhone 17e 256 GB preto  
+**Visão:** plataforma reutilizável para múltiplos produtos e objetivos de compra  
+**Princípio:** MVP confiável, simples e evolutivo, sem complexidade prematura.
 
-O Aculá é uma plataforma de monitoramento de preços que permite organizar objetivos de compra, cadastrar produtos candidatos, acompanhar ofertas de lojas, preservar histórico de preços, identificar oportunidades e enviar alertas.
+## Registro das 40 decisões aprovadas
 
-O MVP será privado e inicialmente utilizado por uma única pessoa, mas os dados e a autorização serão estruturados por usuário para permitir expansão futura.
+### Decisão 1 — Stack e arquitetura geral
 
-### Objetivos do MVP
+Next.js na Vercel; NestJS API e worker no Render; PostgreSQL, Supabase Auth e serviços gerenciados no Supabase; Prisma; TypeScript. API e worker separados logicamente e implantáveis separadamente, sem microserviços no MVP.
 
-- Monitorar automaticamente pelo menos três lojas/fontes de oferta.
-- Persistir histórico real de preços.
-- Comparar ofertas válidas e identificar oportunidades.
-- Enviar notificações automáticas.
-- Operar continuamente, sem depender do computador da pessoa usuária.
-- Permitir revisão manual de ofertas ambíguas.
-- Manter controle de consumo da fonte de pesquisa e recuperação de coletas.
+### Decisão 2 — Comunicação da API
 
-## 2. Stack tecnológica
+REST + JSON, prefixo /api/v1 e documentação Swagger/OpenAPI.
 
-| Camada | Tecnologia | Responsabilidade |
-|---|---|---|
-| Front-end | Next.js, React, TypeScript | Interface web e experiência de uso |
-| Hospedagem front-end | Vercel | Aplicação web e previews |
-| API | NestJS, TypeScript | Regras de negócio e endpoints REST |
-| Worker | NestJS, TypeScript | Coletas, tarefas assíncronas e processamento |
-| Hospedagem API/worker | Render | Serviços de back-end |
-| Banco de dados | PostgreSQL via Supabase | Persistência principal |
-| Autenticação | Supabase Auth | Login, sessão e tokens |
-| ORM | Prisma | Acesso ao banco e migrações |
-| Contratos compartilhados | pnpm Workspaces + TypeScript | Tipos e contratos realmente reutilizáveis |
-| Cache no front-end | TanStack Query | Cache, atualização e invalidação de consultas |
-| UI | Tailwind CSS + shadcn/ui | Componentes e identidade visual |
-| Gráficos | Recharts | Histórico e comparação de preços |
-| Push web | Firebase Cloud Messaging (FCM) | Notificações do navegador |
-| Fonte inicial de ofertas | SearchApi.io, Google Shopping | Descoberta de produtos e ofertas |
-| Testes | Jest, PostgreSQL de teste, Playwright | Unitários, integração e E2E |
-| CI/CD | GitHub Actions | Lint, tipos e testes em PRs |
+### Decisão 3 — Autenticação
 
-A disponibilidade, os limites e os custos dos planos gratuitos/comerciais de cada serviço devem ser confirmados antes do lançamento. O monitoramento contínuo em produção pode exigir serviços pagos.
+Supabase Auth gerencia login e sessão; NestJS valida JWT e autoriza acesso aos recursos. Autenticação não implica autorização automática aos dados.
 
-## 3. Estrutura do repositório
+### Decisão 4 — Worker e agendamento
 
-O projeto será um monorepo com pnpm Workspaces:
+Worker NestJS separado, com scheduler e coleta padrão a cada 6 horas; frequência intensiva opcional a cada 3 horas.
+
+### Decisão 5 — Estrutura do repositório
+
+Monorepo pnpm Workspaces com apps/web, apps/api, apps/worker, packages/shared e docs. Shared contém somente contratos e tipos reutilizáveis de verdade.
+
+### Decisão 6 — Acesso ao banco
+
+Prisma é a camada oficial de acesso ao PostgreSQL para API e worker; sem Supabase client para consultas de negócio. Considerar pooling de conexões.
+
+### Decisão 7 — Migrações
+
+Prisma Migrate, migrações versionadas no Git, banco dev/prod separado, sem mudanças manuais de schema em produção, sem editar migrações já aplicadas; alterações destrutivas com cautela e backup.
+
+### Decisão 8 — Ambientes
+
+Local com Docker, preview/homologação com serviços e dados de teste separados e produção. Credenciais e dados isolados; nunca executar teste destrutivo em produção.
+
+### Decisão 9 — Hospedagem do worker
+
+Render Continuous Worker com NestJS Scheduler, em vez de Render Cron Job, para controlar ciclo padrão, intensivo e retries. Serviço sempre ativo pode ter custo.
+
+### Decisão 10 — Recuperação de coletas
+
+Controle de execução persistido no PostgreSQL via Prisma, locks, retries e recuperação após reinício; sem Redis/BullMQ inicialmente.
+
+### Decisão 11 — Integração com fontes
+
+Padrão de adaptadores/contratos. SearchApi.io é a fonte inicial; normalização interna permite adicionar provedores sem reescrever regras.
+
+### Decisão 12 — Pipeline de normalização e validação
+
+Preservar resultado bruto; normalizar, validar compatibilidade e oferta; classificar como aceita, revisão manual ou rejeitada. Validar dados externos em runtime.
+
+### Decisão 13 — Resiliência das integrações
+
+Cliente HTTP central com timeout, retries limitados, exponential backoff e jitter. Retry só em erros transitórios como 429/5xx; limites por execução, logs de quota e sem loops infinitos.
+
+### Decisão 14 — Arquitetura de código
+
+Arquitetura modular pragmática inspirada em Clean Architecture; responsabilidades claras, regras de negócio independentes de SearchApi/Render, Prisma na infraestrutura e serviços testáveis, sem abstrações excessivas.
+
+### Decisão 15 — Testes
+
+Jest unitário e integração com PostgreSQL de teste; Playwright E2E para fluxos críticos; mocks de fonte externa para economizar quota; sem testes destrutivos em produção; CI em PR e foco em cobertura útil, não 100% artificial.
+
+### Decisão 16 — CI/CD
+
+GitHub Actions para lint, typecheck e testes; Vercel Preview por PR; merge na branch principal dispara deploys da Vercel/Render conforme configuração; migrações controladas e rollback possível.
+
+### Decisão 17 — Logs e diagnóstico
+
+Logs estruturados, NestJS Logger, Terminus health checks, logs/metrics nativos Vercel e Render, histórico de execução e erros no PostgreSQL e alertas técnicos simples; sem observabilidade avançada no MVP.
+
+### Decisão 18 — Configuração e segredos
+
+Variáveis de ambiente, .env ignorado, .env.example com placeholders fictícios, segredos em Vercel/Render, chaves privadas só no back-end, @nestjs/config com validação de schema, ambientes separados, sem logar tokens e com possibilidade de rotação.
+
+### Decisão 19 — Documentação da API
+
+Swagger/OpenAPI gerado por decorators e DTOs do NestJS, em /api/docs; API /api/v1; documentar requests, responses, erros e JWT; restringir/desativar docs públicas em produção conforme necessário; DTOs separados de Prisma models.
+
+### Decisão 20 — Estado remoto e local no front-end
+
+TanStack Query para API, cache, loading, erros e atualização; React state para interações locais; Supabase Auth para sessão; sem Redux/Zustand no MVP; Next App Router e Server Components quando adequados.
+
+### Decisão 21 — UI e design
+
+Tailwind CSS + shadcn/ui, identidade própria Aculá, componentes reutilizáveis, responsividade e acessibilidade; biblioteca de gráficos definida posteriormente; evitar UI library pesada.
+
+### Decisão 22 — Validação de entradas e contratos
+
+DTOs com class-validator/class-transformer e ValidationPipe global com whitelist e forbidNonWhitelisted; contratos tipados; validar fonte externa separadamente; DTOs não são modelos Prisma.
+
+### Decisão 23 — Autorização dos dados
+
+Recursos associados a userId; JWT identifica usuário; NestJS extrai identidade e nunca confia em userId enviado pelo cliente; verificar propriedade em leitura/escrita; worker opera sobre monitoramentos registrados. Preparar multiusuário sem permissões complexas.
+
+### Decisão 24 — Persistência de oferta e histórico
+
+Entidades relacionais Offer, PriceObservation, CollectionRun e RawSearchResult; observações imutáveis; somente ofertas validadas geram histórico; resultados brutos preservados; deduplicação por coleta; transações; histórico permanece quando oferta fica indisponível.
+
+### Decisão 25 — Notificações push
+
+FCM Web Push no MVP; front registra token associado ao usuário, NestJS envia e worker detecta oportunidade; registrar envios/sucesso/falha; tokens expiram ou são revogados; respeitar agrupamento, limite de 1–2 por dia e evitar repetição; canais futuros possíveis.
+
+### Decisão 26 — Gráficos e visualização do histórico
+
+Recharts no front-end para histórico e comparação de ofertas; filtros 7/28/90 dias e todo histórico, preços à vista e parcelados separados, indicadores de mínimo/média/oportunidade; cálculos e regras no back-end.
+
+### Decisão 27 — Fila e processamento assíncrono
+
+Tarefas persistidas no PostgreSQL e worker dedicado; API registra tarefas e status, worker processa; locks, idempotência e recuperação evitam duplicação e perda; sem Redis/BullMQ no MVP.
+
+### Decisão 28 — Estratégia de cache
+
+TanStack Query no front-end e cache HTTP pontual na API, sem Redis. Invalidar/atualizar após alterações; não permitir cache persistente que esconda preço ou oportunidade recente; PostgreSQL é fonte oficial.
+
+### Decisão 29 — Atualização do dashboard
+
+Polling automático a cada 60 segundos enquanto aberto; atualizar imediatamente após ações manuais e ao voltar para a aba se os dados estiverem desatualizados; TanStack Query controla polling e invalidação; sem WebSockets no MVP.
+
+### Decisão 30 — Paginação e listagens
+
+Paginação no back-end com page/limit, máximo de itens, filtros e ordenação seguros aplicados no banco; metadados padronizados; evitar carregar grandes volumes no front-end.
+
+### Decisão 31 — Erros e respostas da API
+
+Padrão global de respostas e tratamento centralizado no NestJS com Exception Filters; códigos e mensagens consistentes, contexto seguro, separação de erros esperados e inesperados; front mostra mensagens amigáveis e back registra detalhes técnicos sem segredos.
+
+### Decisão 32 — Compatibilidade de schema e versões
+
+Migrações graduais e compatíveis via Prisma Migrate; mudanças aditivas primeiro; API e worker devem tolerar transições quando possível; remoções/renomeações em etapas; backup e plano para mudanças destrutivas; evitar compatibilidade excessiva além do necessário.
+
+### Decisão 33 — Segurança em camadas
+
+JWT e autorização por proprietário; rate limiting, CORS restrito, validação de entrada, Prisma/queries parametrizadas, HTTPS, segredos em env seguro, verificação automatizada de dependências, logs sem dados sensíveis e coleta mínima de dados.
+
+### Decisão 34 — Sessões e controle de acesso
+
+Supabase Auth gerencia login, logout, sessão e refresh; SDK oficial no front; NestJS valida JWT/expiração em requisições protegidas; 401 para token inválido; front renova quando possível e redireciona para login; worker não depende de sessão de usuário.
+
+### Decisão 35 — Controle de abuso e quota SearchApi
+
+Serviço central controla consultas por execução/dia/mês, registra consumo, alerta em 70/85/100%, pausa coletas no limite crítico, evita repetição e retries ilimitados e prioriza monitoramentos ativos.
+
+### Decisão 36 — Prioridade das coletas
+
+Fila prioriza intensivo ativo, ciclo padrão, coleta manual, revisão pendente e manutenção/recuperação; sem monopolização por produto; respeita quota; coletas pausadas ou objetivos concluídos não rodam; atraso reprogramado sem duplicidade.
+
+### Decisão 37 — Escalabilidade do worker
+
+Começar com uma instância; locks PostgreSQL, tarefas idempotentes e limites configuráveis de concorrência; processamento separado por produto/run; preparado para aumentar instâncias no Render; sem Kubernetes ou infra complexa no MVP.
+
+### Decisão 38 — Performance do banco
+
+Índices PostgreSQL nas consultas frequentes, Prisma, paginação, histórico carregado sob demanda e monitoramento de consultas lentas; otimizar conforme métricas reais; sem particionamento ou tuning avançado prematuro.
+
+### Decisão 39 — Manutenção e qualidade do código
+
+ESLint + Prettier no monorepo, TypeScript strict, convenções documentadas, PRs pequenos e revisáveis, CI bloqueando lint/type/test críticos e atualizações controladas de dependências.
+
+### Decisão 40 — Entrega incremental do MVP
+
+Entregar por etapas verticais completas e testáveis: fundação; gestão de objetivos/produtos; monitoramento e validação; histórico e oportunidades; dashboard/revisão; notificações; produção com testes, backup, logs, deploy e validação automática.
+
+## Visão consolidada da arquitetura
+
+```text
+Pessoa usuária
+    |
+    v
+Next.js / React / TypeScript (Vercel)
+    |  Supabase Auth SDK + TanStack Query
+    v
+NestJS REST API (Render) ---- Swagger /api/docs
+    | Prisma
+    v
+PostgreSQL (Supabase) <----> NestJS Worker (Render)
+    |                          | Scheduler / tarefas / locks
+    |                          v
+    |                      SearchApi.io / Google Shopping
+    |                          |
+    |                      Normalização e validação
+    |                          |
+    |<---- ofertas, histórico, runs, revisão, oportunidades
+                               |
+                               v
+                         FCM Web Push
+```
+
+## Estrutura proposta do monorepo
 
 ```text
 acula/
 ├── apps/
 │   ├── web/                 # Next.js
 │   ├── api/                 # NestJS REST API
-│   └── worker/              # NestJS worker e scheduler
+│   └── worker/              # NestJS scheduler e processamento
 ├── packages/
-│   └── shared/              # Contratos e tipos compartilhados
+│   └── shared/              # Contratos/tipos compartilhados
 ├── docs/
 │   ├── product/
 │   └── architecture/
+│       └── arquitetura-mvp.md
 ├── .env.example
 ├── .gitignore
 ├── package.json
-├── pnpm-workspace.yaml
-└── README.md
+└── pnpm-workspace.yaml
 ```
 
-O pacote `shared` deve conter apenas contratos e tipos que sejam realmente reutilizados entre aplicações. Não será um depósito genérico de código.
-
-## 4. Ambientes e deploy
-
-Serão considerados três ambientes:
-
-1. **Local:** desenvolvimento com Docker e banco local/teste.
-2. **Preview/homologação:** Vercel Preview e serviços/dados de teste separados.
-3. **Produção:** front-end na Vercel, API e worker no Render, PostgreSQL e Auth no Supabase.
-
-Credenciais e dados devem ser separados por ambiente. Testes destrutivos nunca devem ser executados em produção.
-
-Deploys da API e do worker podem ocorrer separadamente. Migrações de banco devem ser planejadas para manter compatibilidade durante a transição entre versões.
-
-## 5. API e contratos
-
-- API REST com JSON.
-- Prefixo de versão: `/api/v1`.
-- Documentação OpenAPI/Swagger gerada pelo NestJS.
-- DTOs separados dos modelos Prisma.
-- DTOs com `class-validator` e `class-transformer`.
-- `ValidationPipe` global com whitelist e rejeição de propriedades não permitidas.
-- Respostas e erros padronizados.
-- Exception Filters globais para centralizar tratamento de erros.
-- Erros esperados devem ser distintos de falhas inesperadas.
-- A API não deve expor stack traces, segredos ou detalhes internos ao cliente.
-- Documentação em `/api/docs`, com acesso restringido ou desativado publicamente em produção quando apropriado.
-
-### Paginação e listagens
-
-A paginação será processada no back-end:
-
-- Parâmetros de página e limite, como `page` e `limit`.
-- Limite máximo de itens por requisição.
-- Filtros e ordenação aplicados no banco.
-- Ordenação permitida por campos explicitamente autorizados.
-- Metadados de paginação incluídos nas respostas.
-- Histórico consultado por período, produto, loja e oferta.
-
-## 6. Autenticação, sessões e autorização
-
-- Supabase Auth será responsável por login, logout, sessão e renovação de tokens.
-- Front-end usará o SDK oficial do Supabase.
-- NestJS validará JWT e expiração em cada requisição protegida.
-- Token inválido ou expirado resultará em `401 Unauthorized`.
-- Front-end tentará renovar a sessão e direcionará para login quando necessário.
-- Não será implementado sistema próprio de senha ou sessão.
-- Recursos pertencem a um `userId`.
-- O back-end extrai a identidade do JWT e nunca confia em `userId` fornecido pelo cliente.
-- Leituras e alterações verificam a propriedade do recurso.
-- O worker opera com permissões internas e tarefas registradas, sem sessão de usuário.
-
-## 7. Segurança
-
-Segurança será aplicada em camadas desde o MVP:
-
-- JWT validado no back-end.
-- Autorização por proprietário dos recursos.
-- Rate limiting na API.
-- CORS restrito aos domínios autorizados.
-- Validação de entradas.
-- Prisma e consultas parametrizadas para reduzir risco de SQL injection.
-- HTTPS em produção.
-- Segredos armazenados em variáveis de ambiente seguras.
-- Dependências verificadas por ferramentas automatizadas no CI.
-- Logs sem tokens, senhas ou dados sensíveis desnecessários.
-- Coleta mínima de dados pessoais.
-
-Configuração será centralizada com `@nestjs/config` e validação de schema (Zod ou Joi). O `.env` ficará fora do Git; `.env.example` conterá somente valores fictícios e nomes de variáveis.
-
-## 8. Banco de dados e persistência
-
-PostgreSQL será a fonte oficial dos dados. API e worker acessarão o banco por Prisma, sem utilizar o cliente Supabase para consultas de negócio.
-
-### Entidades centrais previstas
-
-- **User:** pessoa usuária autenticada.
-- **PurchaseGoal:** objetivo de compra.
-- **ProductCandidate:** produto candidato associado a um objetivo.
-- **Product:** especificação normalizada do produto.
-- **Store/Seller:** loja ou vendedor.
-- **Offer:** oferta encontrada e validada.
-- **PriceObservation:** observação imutável de preço em uma coleta.
-- **CollectionRun:** execução de monitoramento.
-- **RawSearchResult:** resultado bruto da fonte, preservado para auditoria e reprocessamento.
-- **ReviewItem:** oferta que aguarda revisão manual.
-- **Notification:** registro de notificações e resultado do envio.
-- **PushSubscription/DeviceToken:** token de notificação associado à conta.
-
-Os nomes e relacionamentos definitivos serão confirmados durante a modelagem do banco.
-
-### Histórico
-
-- Observações de preço são imutáveis.
-- Somente ofertas validadas alimentam histórico e análise de oportunidade.
-- Resultado bruto é preservado para auditoria.
-- Deduplicação considera produto, loja/vendedor, pistas da URL e contexto da coleta.
-- Não criar observações duplicadas para a mesma oferta dentro da mesma execução.
-- Ofertas indisponíveis deixam de ser monitoradas conforme regras, mas seu histórico é preservado.
-- Não interpolar valores ausentes no gráfico.
-
-### Migrações
-
-- Prisma Migrate com arquivos versionados no Git.
-- Banco de desenvolvimento/teste separado do banco de produção.
-- Migrações aplicadas não devem ser editadas.
-- Evitar alterações manuais de schema em produção.
-- Preferir mudanças aditivas e compatíveis.
-- Renomeações e remoções devem ocorrer em etapas quando necessário.
-- Mudanças destrutivas exigem revisão e plano de recuperação.
-- Backup antes de mudanças críticas.
-
-## 9. Arquitetura da aplicação
-
-Será adotada uma arquitetura modular pragmática, inspirada em Clean Architecture, sem excesso de camadas.
-
-- Módulos organizados por responsabilidade de negócio.
-- Regras de negócio independentes da SearchApi, Render ou UI.
-- Integrações externas isoladas em adaptadores.
-- Prisma fica na camada de infraestrutura/acesso a dados.
-- Serviços e regras devem ser testáveis sem chamadas reais à fonte externa.
-- Evitar abstrações que não tenham benefício concreto no MVP.
-
-## 10. API, worker e tarefas assíncronas
-
-API e worker serão aplicações separadas no monorepo e poderão ser implantadas separadamente.
-
-### API
-
-- Recebe solicitações do front-end.
-- Valida autenticação, autorização e dados.
-- Registra comandos/tarefas e estados necessários.
-- Retorna status e resultados disponíveis.
-- Não mantém requisições HTTP abertas para operações longas.
-
-### Worker
-
-- Executa coletas programadas e tarefas assíncronas.
-- Usa NestJS Scheduler.
-- Monitoramento padrão a cada 6 horas.
-- Frequência intensiva opcional a cada 3 horas.
-- Controla concorrência e limites de consumo.
-- Atualiza estados persistidos e registra resultados.
-- Recupera tarefas interrompidas quando possível.
-
-### Fila e recuperação
-
-No MVP, tarefas e estados serão persistidos no PostgreSQL. Não será introduzido Redis ou BullMQ inicialmente.
-
-- Locks evitam execução simultânea duplicada.
-- Idempotência reduz efeitos duplicados em retries.
-- Estados da execução permitem recuperação após reinício.
-- Retries são limitados e controlados.
-- Tarefas atrasadas são reprogramadas sem duplicidade.
-- Uma única instância do worker será usada inicialmente.
-- A arquitetura ficará preparada para múltiplas instâncias com locks e limites de concorrência.
-
-## 11. Priorização das coletas
-
-Ordem inicial de prioridade:
-
-1. Produtos ativos em monitoramento intensivo.
-2. Produtos ativos no ciclo padrão.
-3. Coletas manuais solicitadas pela pessoa usuária.
-4. Reprocessamento de ofertas pendentes de revisão.
-5. Manutenção e recuperação de tarefas.
-
-A prioridade não poderá ignorar limites de consumo, segurança ou concorrência. Um produto não deve monopolizar o worker. Objetivos concluídos ou monitoramentos pausados não geram novas coletas.
-
-## 12. Integração com fontes de ofertas
-
-SearchApi.io, utilizando inicialmente o mecanismo Google Shopping, será a primeira fonte.
-
-Será utilizado um padrão de adaptadores:
-
-- Cada fonte implementa um contrato interno.
-- Respostas externas são convertidas para um formato normalizado.
-- Regras de negócio não dependem do formato específico do provedor.
-- Outras fontes poderão ser adicionadas futuramente sem reescrever o pipeline principal.
-
-### Pipeline de processamento
-
-```text
-SearchApi
-   ↓
-Preservação do resultado bruto
-   ↓
-Normalização
-   ↓
-Compatibilidade com produto e critérios
-   ↓
-Validação de loja, vendedor, preço e pagamento
-   ↓
- ┌───────────────┬───────────────────┬───────────────┐
- │ Oferta válida │ Revisão manual    │ Rejeitada     │
- └───────┬───────┴─────────┬─────────┴───────────────┘
-         ↓                 ↓
- Histórico e análise   Fila de revisão
-```
-
-### Validação de ofertas
-
-- Conferir marca, modelo, especificações, cor e condição do produto.
-- Produto claramente incompatível é rejeitado.
-- Compatibilidade ambígua ou dados insuficientes vão para revisão manual.
-- Produto novo é requisito do MVP.
-- Lojas oficiais e conhecidas podem ser aceitas.
-- Vendedores terceiros de marketplace exigem reputação forte e verificável.
-- Vendedor desconhecido ou suspeito fica em revisão; fraude é rejeitada.
-- Avaliação do produto não será confundida com reputação do vendedor.
-- Preços à vista e parcelados são tratados separadamente.
-- Parcelamento registra valor total, número de parcelas e juros quando disponíveis.
-- Frete fica separado e entra no total quando conhecido.
-- Preço ausente ou inconsistente não é inferido; oferta fica pendente.
-- Resultado de erro da fonte nunca é tratado como oportunidade.
-- Uma única ausência não marca oferta como indisponível.
-- Ausências repetidas podem levar a mudança de status conforme regra definida.
-
-## 13. Controle de consumo da SearchApi
-
-Todas as consultas passarão por um serviço central no back-end.
-
-- Limite por execução, dia e mês.
-- Registro do consumo por coleta e produto.
-- Alertas internos em 70%, 85% e 100% do orçamento configurado.
-- Pausa segura das coletas ao atingir o limite crítico.
-- Evitar consultas repetidas desnecessárias.
-- Priorizar produtos ativos.
-- Retries limitados para não consumir quota indefinidamente.
-- Quotas e custos serão monitorados; plano gratuito não será tratado como quota mensal garantida.
-
-## 14. Análise de preços e oportunidades
-
-A análise será executada no back-end. O front-end recebe dados e indicadores prontos para apresentação.
-
-### Janela e critérios
-
-- Janela de análise: 28 dias móveis.
-- Histórico completo será preservado.
-- Oportunidade pode ser identificada quando:
-  - preço está igual ou abaixo do alvo definido pela pessoa usuária;
-  - preço atual é o menor valor observado em 28 dias;
-  - preço atual apresenta queda de pelo menos 10% em relação à média de 28 dias.
-- Apenas ofertas validadas participam da análise.
-- Preços à vista e parcelados são analisados separadamente.
-- Para média e mínimo, exigir pelo menos 7 dias e 5 observações válidas.
-- Com histórico insuficiente, exibir preço e indicar que o histórico está em formação.
-- Limiares poderão ser configuráveis futuramente.
-
-## 15. Cache e atualização do dashboard
-
-- TanStack Query gerencia cache, loading, erros e invalidação no front-end.
-- Após alterações, consultas relacionadas serão invalidadas ou atualizadas.
-- API poderá utilizar cache HTTP pontual para dados pouco mutáveis, quando fizer sentido.
-- Não usar cache persistente que esconda atualizações recentes de preço ou oportunidade.
-- PostgreSQL permanece como fonte oficial.
-- Dashboard realiza polling a cada 60 segundos enquanto estiver aberto.
-- Ações manuais atualizam os dados relacionados imediatamente.
-- Ao retornar para a aba, dados desatualizados são atualizados.
-- WebSockets não serão utilizados no MVP.
-
-## 16. Interface e gráficos
-
-- Next.js App Router.
-- Tailwind CSS e shadcn/ui.
-- Identidade visual própria do Aculá.
-- Componentes reutilizáveis, acessibilidade e layout responsivo.
-- Prioridade desktop, mantendo os fluxos principais utilizáveis em celular.
-- TanStack Query para estado remoto; React state para interações locais.
-- Sem Redux ou Zustand no MVP.
-- Recharts para evolução de preços e comparação entre ofertas.
-- Gráficos com filtros de 7, 28, 90 dias e todo o histórico.
-- Comparação por loja/oferta.
-- Valores à vista e parcelados separados.
-- Indicadores de mínimo, média e oportunidade fornecidos pelo back-end.
-
-## 17. Notificações
-
-FCM Web Push será o canal primário do MVP.
-
-- Front-end registra token de push.
-- Token é associado à pessoa usuária no back-end.
-- Worker identifica oportunidades e solicita envio.
-- API/serviço de notificação envia por FCM.
-- Registrar tentativa, sucesso e falha.
-- Tokens expirados ou revogados são atualizados/removidos.
-- Respeitar limite de 1 a 2 notificações por dia.
-- Agrupar oportunidades relacionadas.
-- Evitar alertas repetidos sem mudança significativa.
-- Não enviar resumo diário de “nenhuma oportunidade”.
-- Telegram e e-mail ficam para evolução futura.
-
-## 18. Dashboard e funcionalidades
-
-Dashboard inicial deve apresentar:
-
-- Objetivos de compra ativos.
-- Menor preço atual por produto candidato.
-- Variação recente de preço.
-- Oportunidades detectadas.
-- Estado do monitoramento.
-- Ofertas aguardando revisão manual.
-- Estado técnico simplificado da coleta.
-
-Funcionalidades previstas:
-
-- Criar, editar, pausar, retomar e concluir objetivo de compra.
-- Cadastrar produtos candidatos manualmente.
-- Pesquisar produtos com apoio da SearchApi e selecionar candidatos.
-- Acompanhar ofertas e histórico.
-- Revisar ofertas ambíguas.
-- Exportar dados em CSV.
-- Concluir objetivo automaticamente interrompe monitoramento e preserva dados.
-- Objetivo poderá ser reaberto se a compra não se concretizar.
-- Exclusão permanente exige confirmação.
-- Não haverá cadastro público no MVP.
-
-## 19. Logs, saúde e observabilidade
-
-- Logs estruturados nas aplicações.
-- NestJS Logger.
-- Health checks com Terminus.
-- Logs nativos da Vercel e Render.
-- PostgreSQL registra execuções, erros e retries.
-- Monitorar falha do worker, scheduler e fonte externa.
-- Alertas técnicos simples para falhas relevantes.
-- Sem Grafana, Prometheus ou plataforma avançada de observabilidade no MVP.
-- Nunca registrar credenciais, tokens ou segredos.
-
-## 20. Performance
-
-- Índices PostgreSQL para filtros, relacionamentos e ordenações frequentes.
-- Consultas via Prisma.
-- Paginação no back-end.
-- Não carregar histórico completo sem necessidade.
-- Monitorar consultas lentas e otimizar com base em dados reais.
-- Sem particionamento ou tuning avançado antes de existir necessidade comprovada.
-
-## 21. Testes e qualidade
-
-- Jest para testes unitários e de integração.
-- PostgreSQL de teste para integração real com banco.
-- Playwright para fluxos E2E críticos.
-- Mocks de fontes externas para evitar consumo de SearchApi.
-- Não executar testes destrutivos em produção.
-- Cobrir regras de validação, preço, deduplicação, oportunidades, autorização e recuperação.
-- Não perseguir cobertura artificial de 100%.
-
-### Qualidade automatizada
-
-- ESLint e Prettier no monorepo.
-- TypeScript com `strict: true`.
-- Convenções de nomes e estrutura documentadas.
-- PRs pequenos e revisáveis.
-- CI bloqueia merge quando lint, checagem de tipos ou testes críticos falham.
-- Atualização de dependências controlada.
-
-## 22. CI/CD
-
-- GitHub Actions executa lint, typecheck e testes em pull requests.
-- Vercel cria Preview por PR.
-- Merge na branch principal dispara deploy conforme configuração.
-- API e worker no Render podem ser implantados separadamente.
-- Migrações de banco são controladas e não devem ser executadas cegamente a cada deploy.
-- Deve existir possibilidade de rollback da aplicação.
-- Mudanças de schema seguem estratégia compatível e revisada.
-
-## 23. Backup e recuperação
-
-- Backup automático do banco.
-- Proteção contra exclusão acidental.
-- Procedimento de restauração documentado.
-- Mudanças críticas devem considerar backup e recuperação.
-- Testar restauração periodicamente antes de confiar nela como mecanismo de segurança.
-
-## 24. Estratégia de entrega
-
-Desenvolvimento incremental por etapas verticais, com funcionalidades completas e testáveis:
-
-1. **Fundação:** monorepo, ambientes, banco, autenticação, configuração e CI.
-2. **Gestão:** objetivos de compra, produtos e candidatos.
-3. **Monitoramento:** SearchApi, worker, validação e persistência de ofertas.
-4. **Inteligência:** histórico, comparação e oportunidades.
-5. **Interface:** dashboard, gráficos e revisão manual.
-6. **Alertas:** FCM Web Push e preferências.
-7. **Produção:** testes finais, backup, logs, deploy e validação do monitoramento automático.
-
-Cada etapa deverá ser validada antes de avançar. Prioridade é entregar um fluxo real de monitoramento confiável, não apenas uma interface com dados fictícios.
-
-## 25. Fora do escopo inicial
-
-- Microserviços.
-- Redis/BullMQ.
-- Kubernetes.
-- WebSockets.
-- Aplicativo nativo mobile.
-- Cadastro público e planos comerciais.
-- IA para cadastro automático de produtos.
-- Previsão de preços.
-- Múltiplos canais de notificação.
-- Observabilidade avançada.
-- Relatórios PDF e análises avançadas.
-
-Esses itens poderão ser reconsiderados quando houver necessidade concreta.
-
-## 26. Próxima etapa
-
-Com o levantamento concluído, o próximo passo é revisar este documento, modelar o schema inicial e criar a estrutura do monorepo. A implementação deve seguir as etapas de entrega definidas acima.
-
----
-
-**Nota:** este documento registra as decisões arquiteturais aprovadas no levantamento do MVP. Detalhes específicos de schema, contratos, endpoints e configuração serão definidos nos documentos técnicos e durante a implementação, sem contrariar os princípios aqui estabelecidos.
+## Fluxo de monitoramento
+
+1. Worker seleciona tarefa pendente conforme prioridade e limites de quota.
+2. Cria/atualiza o registro de execução e aplica lock.
+3. Consulta SearchApi através do adaptador.
+4. Persiste resultados brutos para auditoria.
+5. Normaliza e valida compatibilidade, vendedor, preço, pagamento e frete.
+6. Classifica resultado como aceito, revisão manual ou rejeitado.
+7. Ofertas válidas geram observações imutáveis de preço.
+8. Back-end calcula histórico, comparação e oportunidades.
+9. Oportunidades elegíveis são agrupadas e enviadas via FCM conforme limites.
+10. Execução registra status, consumo, erros e tentativas; falhas transitórias recebem retry controlado.
+
+## Regras essenciais de negócio já estabelecidas
+
+- Produto novo; marca/modelo/especificações/cor precisam corresponder ao alvo.
+- Marketplace de terceiro exige reputação forte e verificável; ambiguidade vai para revisão manual.
+- Preço à vista e parcelado são tratados separadamente; total parcelado, quantidade de parcelas e juros registrados quando disponíveis.
+- Frete é separado e incluído no total quando conhecido; não inferir dados ausentes.
+- Uma falha ou ausência isolada não torna oferta indisponível nem vira oportunidade.
+- Análise usa janela móvel de 28 dias; critérios de oportunidade incluem preço no alvo, mínimo da janela ou queda de pelo menos 10% versus média.
+- Média/mínimo exigem ao menos 7 dias e 5 observações válidas; caso contrário, histórico em formação.
+- Alertas limitados a 1–2 por dia, agrupados e sem repetição desnecessária.
+- Objetivo concluído interrompe monitoramento e preserva histórico; exclusão permanente exige confirmação.
+
+## Plano de entrega
+
+1. Fundação: monorepo, configuração, ambientes, banco, autenticação e CI.
+2. Gestão: objetivos de compra, produtos e candidatos.
+3. Monitoramento: fonte, worker, validação e persistência.
+4. Inteligência: histórico, comparação e oportunidades.
+5. Interface: dashboard, gráficos e revisão manual.
+6. Alertas: FCM Web Push e preferências.
+7. Produção: testes, backup, logs, deploy e verificação de funcionamento contínuo.
+
+## Fora do escopo inicial
+
+Microserviços, Redis/BullMQ, Kubernetes, WebSockets, app nativo, cadastro público, planos comerciais, IA para cadastro automático, previsão de preços, canais extras de notificação e observabilidade avançada ficam para evolução futura, se houver necessidade real.
+
+## Observação operacional
+
+Planos gratuitos e limites de Vercel, Render, Supabase, SearchApi e FCM precisam ser confirmados antes de produção. Monitoramento contínuo e serviços sempre ativos podem exigir custos. A arquitetura não presume que quotas gratuitas sejam renovadas mensalmente.

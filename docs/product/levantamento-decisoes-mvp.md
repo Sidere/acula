@@ -17,6 +17,7 @@ O Aculá será uma plataforma web para acompanhar preços, comparar ofertas e id
 O MVP começa com uso privado e um único usuário, mas a organização do sistema deve evitar bloquear uma futura evolução para múltiplos usuários.
 
 ### Decisão 01 — Plataforma e objetivo do MVP
+
 **Status: Aprovada**
 
 - O Aculá será uma aplicação web de monitoramento de preços.
@@ -25,6 +26,7 @@ O MVP começa com uso privado e um único usuário, mas a organização do siste
 - A solução deve ser extensível, sem antecipar complexidade que não seja necessária nesta primeira versão.
 
 ### Decisão 02 — Escopo inicial e evolução
+
 **Status: Aprovada**
 
 - O projeto terá um MVP funcional antes de receber recursos avançados.
@@ -32,6 +34,7 @@ O MVP começa com uso privado e um único usuário, mas a organização do siste
 - Integrações adicionais, automações avançadas e recursos de inteligência serão avaliados posteriormente.
 
 ### Decisão 03 — Organização por objetivos de compra
+
 **Status: Aprovada**
 
 - Produtos serão organizados em **objetivos de compra**, em vez de uma lista plana.
@@ -41,6 +44,7 @@ O MVP começa com uso privado e um único usuário, mas a organização do siste
 - Exemplo: objetivo “Comprar uma TV” com diferentes modelos candidatos.
 
 ### Decisão 04 — Tipos de pesquisa de produto
+
 **Status: Aprovada**
 
 O Aculá poderá trabalhar com duas formas de definir o que se procura:
@@ -52,6 +56,7 @@ O Aculá poderá trabalhar com duas formas de definir o que se procura:
 - Comparação técnica aprofundada entre especificações de candidatos fica fora do MVP.
 
 ### Decisão 05 — Duração do monitoramento
+
 **Status: Aprovada**
 
 - Um monitoramento poderá ser aberto, sem data de encerramento definida.
@@ -63,6 +68,7 @@ O Aculá poderá trabalhar com duas formas de definir o que se procura:
 ## 2. Descoberta, validação e ofertas
 
 ### Decisão 06 — SearchApi como fonte principal inicial
+
 **Status: Aprovada**
 
 - SearchApi.io será a fonte principal de descoberta e coleta de ofertas no MVP.
@@ -72,6 +78,7 @@ O Aculá poderá trabalhar com duas formas de definir o que se procura:
 - Os resultados devem passar pela validação interna do Aculá antes de serem considerados ofertas válidas.
 
 ### Decisão 07 — Validação de compatibilidade do produto
+
 **Status: Aprovada**
 
 - Resultados encontrados serão comparados com os critérios do produto monitorado.
@@ -83,6 +90,7 @@ O Aculá poderá trabalhar com duas formas de definir o que se procura:
 - Resultados rejeitados ou pendentes não alimentarão o histórico de preços nem a análise de oportunidades.
 
 ### Decisão 08 — Tratamento de falhas e indisponibilidade
+
 **Status: Aprovada**
 
 - Falhas de coleta serão registradas e terão retentativas controladas.
@@ -93,6 +101,7 @@ O Aculá poderá trabalhar com duas formas de definir o que se procura:
 - O histórico não será apagado quando uma oferta deixar de estar disponível.
 
 ### Decisão 09 — Confiança em loja e vendedor
+
 **Status: Aprovada**
 
 - Lojas oficiais e varejistas conhecidos poderão seguir para validação da oferta.
@@ -102,6 +111,7 @@ O Aculá poderá trabalhar com duas formas de definir o que se procura:
 - Avaliações de produto no Google Shopping não serão tratadas como reputação do vendedor.
 
 ### Decisão 10 — Validação de preço, pagamento e frete
+
 **Status: Aprovada**
 
 - Preço à vista e preço parcelado serão tratados separadamente.
@@ -112,6 +122,7 @@ O Aculá poderá trabalhar com duas formas de definir o que se procura:
 - Não se deve inventar ou estimar dados ausentes para completar uma oferta.
 
 ### Decisão 11 — Deduplicação de ofertas e observações
+
 **Status: Aprovada**
 
 - Produto, vendedor, loja e URL normalizada serão usados como pistas para identificar ofertas repetidas.
@@ -120,6 +131,7 @@ O Aculá poderá trabalhar com duas formas de definir o que se procura:
 - Uma mesma oferta não deverá gerar observações duplicadas dentro da mesma execução de coleta.
 
 ### Decisão 12 — Revisão manual de resultados duvidosos
+
 **Status: Aprovada**
 
 - O MVP terá uma área simples para revisar resultados ambíguos ou suspeitos.
@@ -133,6 +145,7 @@ O Aculá poderá trabalhar com duas formas de definir o que se procura:
 ## 3. Frequência, análise e oportunidades
 
 ### Decisão 13 — Frequência padrão de coleta
+
 **Status: Aprovada**
 
 - A frequência padrão será de **uma coleta a cada 6 horas**.
@@ -144,6 +157,7 @@ O Aculá poderá trabalhar com duas formas de definir o que se procura:
 - A cota gratuita atual da SearchApi é tratada como recurso de teste inicial, não como garantia de renovação mensal.
 
 ### Decisão 14 — Modo intensivo e retentativas
+
 **Status: Aprovada**
 
 - Um modo intensivo poderá coletar a cada 3 horas.
@@ -154,6 +168,7 @@ O Aculá poderá trabalhar com duas formas de definir o que se procura:
 - O modo intensivo e as retentativas devem ser contabilizados no consumo de consultas.
 
 ### Decisão 15 — Janela de análise de preços
+
 **Status: Aprovada**
 
 - A janela inicial de análise será de 28 dias.
@@ -161,6 +176,7 @@ O Aculá poderá trabalhar com duas formas de definir o que se procura:
 - O sistema poderá usar a janela de 28 dias para calcular indicadores, sem limitar a retenção do histórico.
 
 ### Decisão 16 — Critérios de oportunidade
+
 **Status: Aprovada**
 
 Uma oferta validada poderá gerar oportunidade quando ocorrer uma das condições:
@@ -174,6 +190,7 @@ Uma oferta validada poderá gerar oportunidade quando ocorrer uma das condiçõe
 - Preços à vista e parcelados serão analisados separadamente.
 
 ### Decisão 17 — Histórico mínimo para análise
+
 **Status: Aprovada**
 
 - Uma meta de preço atingida poderá gerar oportunidade desde a primeira observação válida.
@@ -188,6 +205,7 @@ Uma oferta validada poderá gerar oportunidade quando ocorrer uma das condiçõe
 ## 4. Notificações
 
 ### Decisão 18 — Limite e agrupamento de notificações
+
 **Status: Aprovada**
 
 - O sistema buscará limitar o envio a **1 ou 2 notificações por dia**.
@@ -196,6 +214,7 @@ Uma oferta validada poderá gerar oportunidade quando ocorrer uma das condiçõe
 - A mesma oferta não deverá gerar notificações repetidas sem mudança significativa.
 
 ### Decisão 19 — Ausência de oportunidades
+
 **Status: Aprovada**
 
 - Não será enviado resumo diário quando nenhuma oportunidade for encontrada.
@@ -204,6 +223,7 @@ Uma oferta validada poderá gerar oportunidade quando ocorrer uma das condiçõe
 - Notificações serão reservadas para novidades relevantes.
 
 ### Decisão 20 — Canal de notificação
+
 **Status: Aprovada**
 
 - Push notifications no navegador serão o canal principal do MVP.
@@ -216,6 +236,7 @@ Uma oferta validada poderá gerar oportunidade quando ocorrer uma das condiçõe
 ## 5. Usuário, produtos e objetivos
 
 ### Decisão 21 — Autenticação e acesso
+
 **Status: Aprovada**
 
 - O Aculá será inicialmente privado e de uso pessoal.
@@ -224,6 +245,7 @@ Uma oferta validada poderá gerar oportunidade quando ocorrer uma das condiçõe
 - A arquitetura deverá permitir evolução para múltiplos usuários, sem implementar essa complexidade agora.
 
 ### Decisão 22 — Cadastro de produtos
+
 **Status: Aprovada**
 
 - Produtos e especificações serão cadastrados manualmente.
@@ -232,6 +254,7 @@ Uma oferta validada poderá gerar oportunidade quando ocorrer uma das condiçõe
 - Não haverá cadastro automático de produtos por IA no MVP.
 
 ### Decisão 23 — Edição, pausa e remoção
+
 **Status: Aprovada**
 
 - Será possível editar dados e critérios de um produto.
@@ -241,6 +264,7 @@ Uma oferta validada poderá gerar oportunidade quando ocorrer uma das condiçõe
 - O sistema deverá deixar claro que encerrar o monitoramento não é o mesmo que apagar os dados.
 
 ### Decisão 24 — Encerramento de objetivo de compra
+
 **Status: Aprovada**
 
 - Um objetivo poderá ser marcado como concluído após a compra.
@@ -254,6 +278,7 @@ Uma oferta validada poderá gerar oportunidade quando ocorrer uma das condiçõe
 ## 6. Interface e experiência
 
 ### Decisão 25 — Dashboard principal
+
 **Status: Aprovada**
 
 O dashboard inicial priorizará:
@@ -269,6 +294,7 @@ O dashboard inicial priorizará:
 - Detalhes avançados ficarão nas páginas específicas de objetivo, produto e oferta.
 
 ### Decisão 26 — Histórico de preços
+
 **Status: Aprovada**
 
 - Será exibido gráfico de evolução de preços por oferta e produto.
@@ -279,6 +305,7 @@ O dashboard inicial priorizará:
 - Lacunas de coleta não serão preenchidas com preços estimados.
 
 ### Decisão 27 — Responsividade e experiência mobile
+
 **Status: Aprovada**
 
 - A aplicação será web responsiva para desktop, tablet e celular.
@@ -292,6 +319,7 @@ O dashboard inicial priorizará:
 ## 7. Dados, operação e segurança
 
 ### Decisão 28 — Exportação de dados
+
 **Status: Aprovada**
 
 - Será possível exportar histórico de preços em CSV.
@@ -300,6 +328,7 @@ O dashboard inicial priorizará:
 - A exportação será manual pelo painel, sem agendamento automático.
 
 ### Decisão 29 — Backup e recuperação
+
 **Status: Aprovada**
 
 - O banco de dados terá backup automático.
@@ -309,6 +338,7 @@ O dashboard inicial priorizará:
 - Não será criada infraestrutura complexa de backup no MVP.
 
 ### Decisão 30 — Logs e monitoramento técnico
+
 **Status: Aprovada**
 
 - Registrar execuções de coleta, erros, retentativas e validações.
@@ -318,6 +348,7 @@ O dashboard inicial priorizará:
 - Observabilidade avançada fica fora do MVP.
 
 ### Decisão 31 — Segurança e proteção de credenciais
+
 **Status: Aprovada**
 
 - Chaves da SearchApi e de outros serviços serão mantidas somente no backend.
@@ -333,6 +364,7 @@ O dashboard inicial priorizará:
 ## 8. Critérios de conclusão do MVP
 
 ### Decisão 32 — Definition of Done do MVP
+
 **Status: Aprovada**
 
 O MVP será considerado concluído quando:
@@ -372,7 +404,6 @@ Os seguintes itens poderão ser estudados após o MVP ou quando houver necessida
 
 ## 10. Histórico de revisão
 
-| Versão | Data | Descrição |
-|---|---|---|
-| 1.0 | 28/12/2026 | Consolidação das decisões aprovadas durante o levantamento inicial do MVP. |
-
+| Versão | Data       | Descrição                                                                  |
+| ------ | ---------- | -------------------------------------------------------------------------- |
+| 1.0    | 28/12/2026 | Consolidação das decisões aprovadas durante o levantamento inicial do MVP. |

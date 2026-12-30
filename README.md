@@ -1,91 +1,154 @@
-<div align="center">
-  <img src="assets/acula-logo.png" alt="Logo Aculá" width="420" />
+# Aculá
 
-  <h1>Aculá</h1>
-  <p><strong>Encontre oportunidades. Acompanhe preços. Compre melhor.</strong></p>
-  <p>Plataforma web para monitoramento de preços, comparação de ofertas e identificação de oportunidades de compra.</p>
-</div>
+**Aculá** é uma plataforma de monitoramento de preços que ajuda a acompanhar produtos, comparar ofertas válidas, identificar oportunidades de compra e receber alertas quando os preços mudam.
 
----
+O projeto está em desenvolvimento. O MVP começa monitorando o **iPhone 17 256 GB, preto**, mas a plataforma será estruturada para acompanhar diferentes produtos e objetivos de compra.
 
-## Sobre o projeto
+## Objetivo do MVP
 
-Aculá é um projeto de desenvolvimento de uma plataforma de acompanhamento de preços. A proposta é permitir que a pessoa organize objetivos de compra, acompanhe diferentes produtos candidatos, compare ofertas de lojas e vendedores e identifique quando um preço se torna uma oportunidade.
+Até 31 de janeiro de 2027, entregar uma aplicação online capaz de:
 
-O projeto está em fase de planejamento e construção do MVP. As decisões de produto são documentadas para orientar a implementação e manter consistência entre requisitos, regras de negócio e arquitetura.
+- Cadastrar objetivos de compra e produtos candidatos.
+- Monitorar preços automaticamente em pelo menos três fontes/lojas.
+- Validar compatibilidade do produto, condições da oferta e confiabilidade do vendedor.
+- Persistir histórico real de preços.
+- Comparar ofertas à vista e parceladas sem confundir seus valores.
+- Identificar oportunidades com base no histórico e nas metas definidas.
+- Enviar alertas automáticos.
+- Operar online sem depender do computador local.
+- Permitir revisão manual de ofertas ambíguas.
 
-## Objetivos do MVP
+## Stack tecnológica
 
-- Organizar produtos por objetivos de compra.
-- Pesquisar e descobrir ofertas usando SearchApi.io como fonte inicial.
-- Validar compatibilidade do produto, preço, loja e vendedor antes de aceitar uma oferta.
-- Registrar histórico real de preços e preservar dados de ofertas que deixarem de estar disponíveis.
-- Comparar ofertas e identificar oportunidades com critérios definidos.
-- Monitorar preços automaticamente e enviar notificações push relevantes.
-- Disponibilizar dashboard e histórico em uma aplicação web responsiva.
+| Área                      | Tecnologia                          |
+| ------------------------- | ----------------------------------- |
+| Frontend                  | Next.js, React, TypeScript          |
+| API                       | NestJS, TypeScript, REST            |
+| Worker                    | NestJS, TypeScript                  |
+| Banco de dados            | PostgreSQL gerenciado pelo Supabase |
+| Autenticação              | Supabase Auth                       |
+| ORM e migrations          | Prisma                              |
+| Gerenciamento do monorepo | pnpm                                |
+| UI e estilos              | Tailwind CSS, shadcn/ui             |
+| Estado/cache de API       | TanStack Query                      |
+| Gráficos                  | Recharts                            |
+| Push notifications        | Firebase Cloud Messaging (FCM)      |
+| Testes                    | Jest, Playwright                    |
+| CI/CD                     | GitHub Actions, Vercel e Render     |
+| Ambiente local            | Docker                              |
 
-## Como funciona — visão geral
+## Arquitetura
 
-1. A pessoa cria um objetivo de compra e cadastra um ou mais produtos candidatos.
-2. O Aculá consulta a fonte de descoberta e reúne resultados de ofertas.
-3. Os resultados passam por validação de produto, preço, loja e vendedor.
-4. Ofertas aprovadas alimentam o histórico de preços.
-5. O sistema analisa os dados e identifica possíveis oportunidades.
-6. Alertas relevantes são enviados; o painel apresenta preços, histórico e status do monitoramento.
+O projeto utiliza um monorepo com aplicações separadas por responsabilidade:
 
-> Resultados de mecanismos de busca são dados de descoberta, não garantias de compatibilidade ou confiabilidade. O Aculá valida os resultados antes de usá-los em análises.
+- **Web:** interface de usuário.
+- **API:** autenticação, regras de negócio e endpoints REST.
+- **Worker:** coleta agendada, processamento e análise de ofertas.
+- **Shared:** contratos e tipos compartilhados entre aplicações, sem concentrar regras de negócio.
 
-## Escopo inicial
+A API e o worker serão implantados separadamente. O PostgreSQL será a fonte principal dos dados e do controle de processamento.
 
-- Aplicação web responsiva, com prioridade inicial para desktop.
-- Uso privado da aplicação e autenticação simples para uma pessoa usuária no MVP.
-- Produtos cadastrados manualmente, com pesquisa assistida.
-- SearchApi.io como fonte principal inicial; novas fontes serão avaliadas posteriormente.
-- Monitoramento padrão planejado a cada 6 horas, com modo intensivo manual a cada 3 horas.
-- Revisão manual de resultados ambíguos ou suspeitos.
-- Push notifications no navegador usando Firebase Cloud Messaging (FCM).
-- Histórico persistente, exportação CSV, logs e backup básico.
+## Estrutura planejada
 
-O repositório e a documentação podem ser públicos para fins de portfólio; isso não significa que a aplicação implantada ou seus dados de uso serão públicos.
-
-## Critérios de oportunidade
-
-Uma oferta validada poderá ser sinalizada quando:
-
-- atingir ou ficar abaixo da meta de preço definida;
-- alcançar o menor preço observado na janela de análise de 28 dias; ou
-- apresentar queda de pelo menos 10% em relação à média observada nessa janela.
-
-Para análises baseadas em histórico, o sistema exige pelo menos 7 dias e 5 observações válidas. Quando não houver dados suficientes, a análise será indicada como em formação. Uma meta de preço atingida poderá gerar oportunidade desde a primeira observação válida.
-
-## Tecnologias planejadas
-
-A stack está sendo estruturada e poderá ser refinada durante a implementação:
-
-- **Web:** Next.js
-- **API e lógica de negócio:** NestJS
-- **Banco de dados:** PostgreSQL
-- **ORM:** Prisma
-- **Descoberta inicial de ofertas:** SearchApi.io / Google Shopping
-- **Push notifications:** Firebase Cloud Messaging (FCM)
-- **Deploy:** serviços gerenciados a definir para frontend, API, banco e tarefas agendadas
+```text
+acula/
+├── apps/
+│   ├── web/                 # Frontend Next.js
+│   ├── api/                 # API NestJS
+│   └── worker/              # Processamento e monitoramento
+├── packages/
+│   └── shared/              # Tipos e contratos compartilhados
+├── docs/
+│   ├── product/             # Requisitos e decisões do produto
+│   └── architecture/        # Documentação arquitetural
+├── prisma/                  # Schema e migrations
+├── .env.example
+├── .gitignore
+├── docker-compose.yml
+├── package.json
+├── pnpm-workspace.yaml
+└── README.md
+```
 
 ## Documentação
 
-- [Levantamento de decisões do MVP](docs/product/levantamento-decisoes-mvp.md) — decisões aprovadas, regras de negócio, comportamento esperado e critérios de conclusão.
-- [Escopo e requisitos do MVP](docs/product/escopo-requisitos-mvp.md) — visão de requisitos e escopo do produto.
+- [Levantamento de decisões do MVP](docs/product/levantamento-decisoes-mvp.md)
+- [Arquitetura — visão geral](docs/architecture/arquitetura.md)
+- [Arquitetura — 40 decisões técnicas](docs/architecture/arquitetura-mvp.md)
+
+## Roadmap
+
+### 1. Fundação do projeto
+
+- [ ] Criar monorepo com pnpm
+- [ ] Configurar TypeScript, ESLint e Prettier
+- [ ] Preparar Docker e ambiente local
+- [ ] Criar aplicações Web, API e Worker
+- [ ] Configurar CI inicial
+
+### 2. Dados e autenticação
+
+- [ ] Modelar entidades e relações
+- [ ] Configurar PostgreSQL e Prisma
+- [ ] Criar migrations iniciais
+- [ ] Integrar Supabase Auth
+- [ ] Implementar autorização e isolamento por usuário
+
+### 3. Objetivos e produtos
+
+- [ ] CRUD de objetivos de compra
+- [ ] Cadastro e edição de produtos candidatos
+- [ ] Configuração de critérios e metas
+
+### 4. Coleta e validação
+
+- [ ] Integrar SearchApi
+- [ ] Normalizar resultados externos
+- [ ] Validar compatibilidade dos produtos
+- [ ] Validar ofertas, preços, vendedores e condições
+- [ ] Persistir resultados brutos e ofertas
+- [ ] Implementar revisão manual
+
+### 5. Histórico e oportunidades
+
+- [ ] Persistir observações de preços
+- [ ] Comparar ofertas válidas
+- [ ] Calcular médias, mínimas e variações
+- [ ] Identificar oportunidades conforme critérios do MVP
+
+### 6. Interface e monitoramento
+
+- [ ] Criar dashboard responsivo
+- [ ] Exibir histórico e comparação de ofertas
+- [ ] Implementar worker e agendamento automático
+- [ ] Implementar monitoramento padrão de 6 horas
+- [ ] Implementar notificações push
+
+### 7. Estabilização e publicação
+
+- [ ] Testes unitários, integração e E2E
+- [ ] Configurar logs, saúde e alertas técnicos
+- [ ] Configurar backup e recuperação
+- [ ] Preparar deploy de produção
+- [ ] Validar operação online sem depender do computador local
 
 ## Segurança
 
-- Nunca publique chaves de API, tokens, senhas ou arquivos `.env` reais.
-- Use `.env.example` apenas com nomes de variáveis e valores de exemplo/placeholders.
-- Credenciais de serviços externos devem ser utilizadas no backend e protegidas por variáveis de ambiente.
-- Não inclua dados pessoais ou registros reais sensíveis em exemplos, issues ou documentação pública.
+- Segredos e chaves ficam em variáveis de ambiente, nunca no repositório.
+- O arquivo `.env` não deve ser versionado.
+- A API valida tokens e verifica a propriedade dos recursos.
+- Dados de usuários devem ser isolados por `userId`.
+- Dados sensíveis não devem aparecer nos logs.
+- Ambientes local, preview e produção devem usar credenciais e dados separados.
+
+## Desenvolvimento local
+
+As instruções de instalação e execução serão adicionadas conforme a estrutura inicial e os serviços forem configurados.
 
 ## Status
 
-🚧 **Em desenvolvimento — fase de levantamento, definição e preparação do MVP.**
+🚧 Em desenvolvimento — fase de fundação técnica e estruturação do monorepo.
 
-## Objetivo do projeto
+## Identidade
 
-Além de construir uma ferramenta útil, o Aculá é um projeto de portfólio que demonstra trabalho com levantamento de requisitos, regras de negócio, validação de dados, arquitetura, monitoramento automatizado e desenvolvimento de uma aplicação web de ponta a ponta.
+Aculá — monitoramento inteligente de preços.
